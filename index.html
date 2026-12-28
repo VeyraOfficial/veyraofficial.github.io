@@ -6,24 +6,24 @@
 </style>
 <header><a class="logo" href="./">Veyra</a><nav><a href="#apps">Apps</a><button onclick="info(0)">Updates</button><button onclick="info(1)">About</button></nav><a class="pill" href="https://discord.gg/2nEuBY6J7" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="white"><path d="M5 5Q12 2 19 5Q23 11 23 17L18 20L16 17Q12 18 8 17L6 20L1 17Q1 11 5 5"/><g fill="black"><ellipse cx="8" cy="12" rx="2" ry="2.5"/><ellipse cx="16" cy="12" rx="2" ry="2.5"/></g></svg>Discord ↗</a></header>
 <section class="intro"><h1>Simple by design.</h1><p>Thoughtful apps for Android.</p></section><main id="apps">
-<article><div class="line"><div><h2>Pulsar</h2><p>Live activities, at a glance.</p></div><span class="pill" id="Pulsar">Coming soon</span></div>
+<article><div class="line"><div><h2>Pulsar</h2><p>Live activities, at a glance.</p></div><a class="pill" id="Pulsar" href="https://github.com/VeyraOfficial/veyraofficial.github.io/releases/download/pulsar-v7.0-beta.3-test23/Pulsar-Beta3-Test23.apk" aria-label="Download Pulsar Beta 3 APK">↓ Beta 3</a></div>
 <div class="phone" aria-hidden="true"><div class="screen "><svg viewBox="0 0 500 350" preserveAspectRatio="none"><defs><linearGradient id="w0" x2=".24" y2="1"><stop offset="0" stop-color="#d59cff"/><stop offset="0.13" stop-color="#6c359d"/><stop offset="0.61" stop-color="#240f40"/><stop offset="1" stop-color="#090315"/></linearGradient></defs><g fill="url(#w0)"><path d="M-10 185 C260 360 400 180 520 138 V380H-10Z"/><path d="M-20 89 C230 122 210 345 530 222 V380H-20Z"/><path d="M-10 355 C160 317 260 155 530 328 V400H-10Z"/></g></svg>
 <div class="player"><i></i><svg viewBox="0 0 120 22" fill="white"><path d="M4 4H7V18H4ZM7 11L19 4V18ZM53 3H58V19H53ZM62 3H67V19H62ZM101 4L113 11L101 18ZM113 4H116V18H113Z"/></svg><b></b></div></div></div></article><article><div class="line"><div><h2>Glaze</h2><p>A new look for volume controls.</p></div><span class="pill" id="Glaze">Coming soon</span></div>
 <div class="phone" aria-hidden="true"><div class="screen blue"><svg viewBox="0 0 500 350" preserveAspectRatio="none"><defs><linearGradient id="w1" x2=".24" y2="1"><stop offset="0" stop-color="#eef8ff"/><stop offset="0.13" stop-color="#adcaed"/><stop offset="0.61" stop-color="#526e94"/><stop offset="1" stop-color="#afc6e7"/></linearGradient></defs><g fill="url(#w1)"><path d="M-30 260 C300 220 270 0 560 -40 V400H-30Z"/><path d="M-30 310 C110 130 310 280 550 22V400H-30Z"/><path d="M0 400 C180 180 410 365 520 175V410H0Z"/></g></svg>
 <div class="volume"><svg viewBox="0 0 24 24" fill="none" stroke="#262f39" stroke-width="1.8"><path d="M2 9H6L12 4V20L6 15H2ZM15 8Q20 12 15 16M18 5Q26 12 18 19"/></svg></div></div></div></article></main><footer>Made by Veyra</footer>
 <dialog><h2></h2><p></p><form method="dialog"><button class="pill">Close</button></form></dialog><script>
-function info(i){const d=document.querySelector('dialog');d.querySelector('h2').textContent=['Updates','About Veyra'][i];d.querySelector('p').textContent=['Pulsar and Glaze are in development. Downloads will appear here as soon as each app is released.','We design small Android apps for everyday tasks. Pulsar keeps live activities in view, and Glaze puts volume controls within easy reach.'][i];d.showModal()}
+function info(i){const d=document.querySelector('dialog');d.querySelector('h2').textContent=['Updates','About Veyra'][i];d.querySelector('p').textContent=['Pulsar Beta 3 is available for Android 8.0 and later. Card Height may have no visible effect in this build. Glaze is coming soon.','We design small Android apps for everyday tasks. Pulsar keeps live activities in view, and Glaze puts volume controls within easy reach.'][i];d.showModal()}
 
 async function releases(){
  try{
  const response=await fetch('https://api.github.com/repos/VeyraOfficial/veyraofficial.github.io/releases');
  if(!response.ok)return;
- const assets=(await response.json()).filter(r=>!r.draft&&!r.prerelease).flatMap(r=>r.assets);
+ const assets=(await response.json()).filter(r=>!r.draft).flatMap(r=>r.assets.filter(a=>!r.prerelease||/^pulsar/i.test(a.name)).map(a=>({...a,beta:r.prerelease})));
  const names=[];
  for(const name of ['Pulsar','Glaze']){
  const apk=assets.find(a=>a.name.toLowerCase().startsWith(name.toLowerCase())&&a.name.toLowerCase().endsWith('.apk')&&a.browser_download_url.startsWith('https://github.com/VeyraOfficial/veyraofficial.github.io/releases/download/'));
  if(!apk)continue;
- const link=document.createElement('a');link.href=apk.browser_download_url;link.className='pill';link.textContent='↓ Download';link.setAttribute('aria-label','Download '+name+' APK');document.getElementById(name).replaceWith(link);names.push(apk.name);
+ const link=document.createElement('a');link.href=apk.browser_download_url;link.className='pill';link.textContent=apk.beta?'↓ Download beta':'↓ Download';link.setAttribute('aria-label','Download '+name+' APK');document.getElementById(name).replaceWith(link);names.push(apk.name);
  }
  if(names.length)document.querySelector('nav button').onclick=()=>{info(0);document.querySelector('dialog p').textContent='Latest downloads: '+names.join(' · ')};
  }catch{}
